@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser, isStaff } from "@/hooks/useCurrentUser";
@@ -10,17 +10,30 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ALL_EMPLOYEES, selectJobLogsForApproval } from "@/lib/job-log-approval";
 import { Check, CheckCheck, X, SlidersHorizontal, Wrench, Sun, Image as ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
 
-export const Route = createFileRoute("/_authenticated/approvals")({ component: ApprovalsPage });
+export const Route = createFileRoute("/_authenticated/approvals")({
+  component: ApprovalsPage,
+  head: () => ({ meta: [
+    { title: "Approval Job Log Karyawan | Fuji Electric" },
+    { name: "description", content: "Tinjau dan setujui job log karyawan satu per satu, sebagian, atau seluruh antrian per karyawan." },
+    { property: "og:title", content: "Approval Job Log Karyawan | Fuji Electric" },
+    { property: "og:description", content: "Persetujuan job log karyawan yang aman dan dapat dipilih per karyawan." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
+});
 
 function fmtIDR(n: number) { return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n || 0); }
 
 type JobLogRow = {
   id: string;
+  employee_id: string;
   log_date: string;
   qty: number;
   amount: number;
@@ -56,6 +69,7 @@ function ApprovalsPage() {
   const [partialQty, setPartialQty] = useState("");
   const [partialAmount, setPartialAmount] = useState("");
   const [approveAllOpen, setApproveAllOpen] = useState(false);
+  const [approveEmployeeId, setApproveEmployeeId] = useState(ALL_EMPLOYEES);
   const [countdown, setCountdown] = useState(5);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -141,6 +155,25 @@ function ApprovalsPage() {
   });
 
 
+  const employeeOptions = useMemo(() => {
+    const options = new Map<string, { id: string; name: string; count: number }>();
+    (logs ?? []).forEach((log) => {
+      const current = options.get(log.employee_id);
+      options.set(log.employee_id, {
+        id: log.employee_id,
+        name: log.employee?.full_name || log.employee?.employee_code || "Karyawan",
+        count: (current?.count ?? 0) + 1,
+      });
+    });
+    return [...options.values()].sort((a, b) => a.name.localeCompare(b.name, "id"));
+  }, [logs]);
+
+  const approvalLogs = useMemo(
+    () => selectJobLogsForApproval(logs ?? [], approveEmployeeId),
+    [logs, approveEmployeeId],
+  );
+  const selectedEmployee = employeeOptions.find((employee) => employee.id === approveEmployeeId);
+
   const decide = useMutation({
     mutationFn: async (args: { id: string; status: "approved" | "rejected"; qty?: number; amount?: number }) => {
       const { error } = await supabase.rpc("approve_job_log", {
@@ -189,7 +222,7 @@ function ApprovalsPage() {
         <CardHeader className="flex flex-row items-center justify-between gap-2 flex-wrap space-y-0">
           <CardTitle className="text-base">Antrian ({logs?.length ?? 0})</CardTitle>
           {!!logs?.length && (
-            <Button size="sm" className="bg-emerald-500 hover:bg-emerald-600 text-white" onClick={() => setApproveAllOpen(true)}>
+            <Button size="sm" className="bg-emerald-500 hover:bg-emerald-600 text-white" onClick={() => { setApproveEmployeeId(ALL_EMPLOYEES); setApproveAllOpen(true); }}>
               <CheckCheck className="h-4 w-4 mr-1.5" /> Setujui Semua
             </Button>
           )}
@@ -355,24 +388,43 @@ function ApprovalsPage() {
       <Dialog open={approveAllOpen} onOpenChange={(o) => { if (!approveAll.isPending) setApproveAllOpen(o); }}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Setujui Semua Job Log?</DialogTitle>
+            <DialogTitle>{selectedEmployee ? `Setujui Job Log ${selectedEmployee.name}?` : "Setujui Semua Job Log?"}</DialogTitle>
             <DialogDescription>
-              Anda akan menyetujui <b>{logs?.length ?? 0}</b> job log sekaligus dengan total upah{" "}
-              <b>{fmtIDR((logs ?? []).reduce((s, l) => s + Number(l.amount), 0))}</b>. Tindakan ini tidak bisa dibatalkan.
+              Pilih satu karyawan untuk menyetujui seluruh antriannya tanpa mengubah job log karyawan lain.
             </DialogDescription>
           </DialogHeader>
+          <div className="space-y-2">
+            <Label htmlFor="approval-employee">Karyawan</Label>
+            <Select value={approveEmployeeId} onValueChange={setApproveEmployeeId} disabled={approveAll.isPending}>
+              <SelectTrigger id="approval-employee" className="w-full">
+                <SelectValue placeholder="Pilih karyawan" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL_EMPLOYEES}>Semua karyawan ({logs?.length ?? 0} job log)</SelectItem>
+                {employeeOptions.map((employee) => (
+                  <SelectItem key={employee.id} value={employee.id}>
+                    {employee.name} ({employee.count} job log)
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="rounded-md bg-slate-50 p-3 text-sm text-slate-600">
+              Anda akan menyetujui <b>{approvalLogs.length}</b> job log {selectedEmployee ? <>milik <b>{selectedEmployee.name}</b></> : "dari semua karyawan"} dengan total upah{" "}
+              <b>{fmtIDR(approvalLogs.reduce((sum, log) => sum + Number(log.amount), 0))}</b>. Tindakan ini tidak bisa dibatalkan.
+            </p>
+          </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setApproveAllOpen(false)} disabled={approveAll.isPending}>Batal</Button>
             <Button
               className="bg-emerald-500 hover:bg-emerald-600 text-white"
-              disabled={countdown > 0 || approveAll.isPending}
-              onClick={() => approveAll.mutate((logs ?? []).map((l) => l.id))}
+              disabled={countdown > 0 || approveAll.isPending || approvalLogs.length === 0}
+              onClick={() => approveAll.mutate(approvalLogs.map((log) => log.id))}
             >
               {approveAll.isPending
                 ? "Memproses…"
                 : countdown > 0
-                ? `Ya, Setujui Semua (${countdown})`
-                : "Ya, Setujui Semua"}
+                ? `Ya, Setujui (${countdown})`
+                : selectedEmployee ? `Ya, Setujui ${selectedEmployee.name}` : "Ya, Setujui Semua"}
             </Button>
           </DialogFooter>
         </DialogContent>

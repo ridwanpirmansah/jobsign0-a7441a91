@@ -840,16 +840,27 @@ CREATE FUNCTION public.courier_pickup(_no_resi text, _note text DEFAULT NULL::te
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
-DECLARE ord RECORD;
+DECLARE ord RECORD; resi text;
 BEGIN
   IF NOT public.has_role(auth.uid(),'kurir') AND NOT public.is_admin_or_owner(auth.uid()) THEN
     RAISE EXCEPTION 'Forbidden: hanya kurir';
   END IF;
-  IF _no_resi IS NULL OR btrim(_no_resi) = '' THEN
-    RAISE EXCEPTION 'No Resi wajib diisi';
+  resi := btrim(COALESCE(_no_resi,''));
+  IF resi = '' THEN RAISE EXCEPTION 'No Resi wajib diisi'; END IF;
+  SELECT * INTO ord
+  FROM public.orders
+  WHERE no_resi = resi
+    AND status IN ('active','return')
+    AND consumed_at IS NULL
+    AND order_no !~* '^(RS|DR)-'
+  ORDER BY created_at DESC
+  LIMIT 1;
+  IF ord.id IS NULL THEN
+    IF EXISTS (SELECT 1 FROM public.orders WHERE no_resi = resi) THEN
+      RAISE EXCEPTION 'Resi % hanya ditemukan pada Ready Stock/Draft, bukan pesanan aktif', resi;
+    END IF;
+    RAISE EXCEPTION 'Resi tidak ditemukan';
   END IF;
-  SELECT * INTO ord FROM public.orders WHERE no_resi = btrim(_no_resi) LIMIT 1;
-  IF ord.id IS NULL THEN RAISE EXCEPTION 'Resi tidak ditemukan'; END IF;
   IF ord.ready_pickup_at IS NULL THEN
     RAISE EXCEPTION 'Paket belum ditandai siap pickup oleh admin';
   END IF;
@@ -1511,7 +1522,14 @@ BEGIN
     FROM public.orders o
     LEFT JOIN public.projects p ON p.parent_order_id = o.id
     WHERE o.no_resi = q OR lower(o.no_resi) = lower(q) OR lower(o.order_no) = lower(q)
-    ORDER BY o.created_at DESC
+    ORDER BY
+      CASE
+        WHEN o.status IN ('active','return')
+          AND o.consumed_at IS NULL
+          AND o.order_no !~* '^(RS|DR)-' THEN 0
+        ELSE 1
+      END,
+      o.created_at DESC
     LIMIT 1;
   IF ord.id IS NULL THEN RETURN NULL; END IF;
   RETURN jsonb_build_object(
@@ -1571,8 +1589,18 @@ BEGIN
   END IF;
   resi := btrim(COALESCE(_no_resi,''));
   IF resi = '' THEN RAISE EXCEPTION 'No Resi wajib diisi'; END IF;
-  SELECT * INTO ord FROM public.orders WHERE no_resi = resi LIMIT 1;
+  SELECT * INTO ord
+  FROM public.orders
+  WHERE no_resi = resi
+    AND status IN ('active','return')
+    AND consumed_at IS NULL
+    AND order_no !~* '^(RS|DR)-'
+  ORDER BY created_at DESC
+  LIMIT 1;
   IF ord.id IS NULL THEN
+    IF EXISTS (SELECT 1 FROM public.orders WHERE no_resi = resi) THEN
+      RAISE EXCEPTION 'Resi % hanya ditemukan pada Ready Stock/Draft, bukan pesanan aktif', resi;
+    END IF;
     RAISE EXCEPTION 'Resi % tidak ditemukan di data order', resi;
   END IF;
   IF ord.picked_up_at IS NOT NULL THEN

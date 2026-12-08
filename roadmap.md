@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Perbaiki scan resi ganda agar siap kirim dan pickup selalu menyasar pesanan aktif, bukan Ready Stock/Draft; pencarian resi 737 terverifikasi mengarah ke 737, bukan RS-85.
+- [x] Tambahkan persetujuan semua job log berdasarkan karyawan; 12 tes lulus dan dialog terverifikasi hanya menghitung karyawan terpilih tanpa menyetujui data nyata.
+
 - [x] Perbaiki penanda dan tujuan impor Shopee agar memakai pesanan aktif, bukan Ready Stock/Draft; RS-85 terkonfirmasi sumber stok untuk pembeli berbeda, bukan tujuan impor ulang.
 - [x] Tambahkan pencarian pesanan berdasarkan nomor resi; 16 tes lulus, aturan terverifikasi di browser, build OK.
 - [ ] Verifikasi impor ulang Shopee dan pencarian melalui akun aktif; sesi pengujian belum tersedia, pengguna perlu masuk di preview.

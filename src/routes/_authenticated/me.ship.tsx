@@ -14,7 +14,14 @@ import { beepSuccess, beepError, primeSpeech } from "@/lib/scan-feedback";
 
 export const Route = createFileRoute("/_authenticated/me/ship")({
   component: ShipPage,
-  head: () => ({ meta: [{ title: "Scan Siap Kirim" }] }),
+  head: () => ({ meta: [
+    { title: "Scan Siap Kirim Pesanan | Fuji Electric" },
+    { name: "description", content: "Pindai nomor resi pesanan aktif untuk menandainya siap diambil kurir." },
+    { property: "og:title", content: "Scan Siap Kirim Pesanan | Fuji Electric" },
+    { property: "og:description", content: "Tandai pesanan aktif siap kirim melalui pemindaian resi." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
 });
 
 function ShipPage() {
@@ -32,6 +39,7 @@ function ShipPage() {
       setHistory((h) => [{ order_no: res.order_no, no_resi: res.no_resi, ekspedisi: res.ekspedisi, ts: Date.now() }, ...h].slice(0, 20));
       setManual("");
       qc.invalidateQueries({ queryKey: ["pickup-ready"] });
+      qc.invalidateQueries({ queryKey: ["active-pipeline"] });
     },
     onError: (e: Error) => { beepError(); toast.error(e.message); },
   });

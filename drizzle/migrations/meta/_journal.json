@@ -8,6 +8,13 @@
       "when": 1791435138533,
       "tag": "0000_printer_label_height",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796703607464,
+      "tag": "0001_resolve_active_order_for_resi_scans",
+      "breakpoints": true
     }
   ]
 }

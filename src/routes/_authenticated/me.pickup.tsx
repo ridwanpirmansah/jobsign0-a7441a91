@@ -18,7 +18,14 @@ import { beepSuccess, beepError, primeSpeech } from "@/lib/scan-feedback";
 
 export const Route = createFileRoute("/_authenticated/me/pickup")({
   component: PickupPage,
-  head: () => ({ meta: [{ title: "Pickup Paket · Kurir" }] }),
+  head: () => ({ meta: [
+    { title: "Pickup Paket Kurir | Fuji Electric" },
+    { name: "description", content: "Konfirmasi pengambilan paket pesanan aktif dan pantau riwayat pickup kurir." },
+    { property: "og:title", content: "Pickup Paket Kurir | Fuji Electric" },
+    { property: "og:description", content: "Konfirmasi pickup pesanan aktif melalui nomor resi." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
 });
 
 function PickupPage() {
@@ -50,6 +57,8 @@ function PickupPage() {
       qc.invalidateQueries({ queryKey: ["pickup-ready"] });
       qc.invalidateQueries({ queryKey: ["pickup-mine"] });
       qc.invalidateQueries({ queryKey: ["pickup-all"] });
+      qc.invalidateQueries({ queryKey: ["active-pipeline"] });
+      qc.invalidateQueries({ queryKey: ["order-history"] });
     },
     onError: (e: Error) => { beepError(); toast.error(e.message); },
   });
