@@ -24,6 +24,7 @@ export type Database = {
           workshop_lat: number | null
           workshop_lng: number | null
         }
+        ComputedFields: never
         Insert: {
           enforce_location?: boolean
           id?: number
@@ -58,6 +59,7 @@ export type Database = {
           status: Database["public"]["Enums"]["attendance_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           break_end?: string | null
           break_start?: string | null
@@ -108,6 +110,7 @@ export type Database = {
           status: Database["public"]["Enums"]["cashbon_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -154,6 +157,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           created_at?: string
@@ -193,6 +197,7 @@ export type Database = {
           payroll_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           allowance_applied?: number
           amount: number
@@ -275,6 +280,7 @@ export type Database = {
           type: Database["public"]["Enums"]["employee_type"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -328,6 +334,7 @@ export type Database = {
           updated_at: string
           vendor: string | null
         }
+        ComputedFields: never
         Insert: {
           affects_pnl?: boolean
           amount: number
@@ -378,6 +385,7 @@ export type Database = {
           status: Database["public"]["Enums"]["job_log_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           approved_at?: string | null
@@ -463,6 +471,7 @@ export type Database = {
           unit: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           area_scope?: string
@@ -503,6 +512,7 @@ export type Database = {
           updated_at: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           key: string
           label: string
@@ -556,6 +566,7 @@ export type Database = {
           titik: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           adaptor?: number
           adaptor_type?: string | null
@@ -712,6 +723,7 @@ export type Database = {
           updated_at: string
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           adaptor?: number
           adaptor_type?: string | null
@@ -851,6 +863,7 @@ export type Database = {
           total: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
@@ -909,6 +922,7 @@ export type Database = {
           updated_at: string
           width_mm: number
         }
+        ComputedFields: never
         Insert: {
           align?: string
           content_dots?: number
@@ -946,6 +960,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -971,6 +986,7 @@ export type Database = {
           id: string
           project_id: string
         }
+        ComputedFields: never
         Insert: {
           assigned_at?: string
           employee_id: string
@@ -1015,6 +1031,7 @@ export type Database = {
           total_points: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           contract_value?: number
@@ -1068,6 +1085,7 @@ export type Database = {
           id: string
           table_name: string
         }
+        ComputedFields: never
         Insert: {
           constraint_name: string
           created_at?: string
@@ -1093,6 +1111,7 @@ export type Database = {
           note: string | null
           order_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           created_at?: string
@@ -1135,6 +1154,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -1165,6 +1185,7 @@ export type Database = {
           shopee_status: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1219,6 +1240,7 @@ export type Database = {
           token_expires_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           access_token?: string | null
           connected_at?: string | null
@@ -1276,6 +1298,7 @@ export type Database = {
           token_expires_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           access_token?: string | null
           active?: boolean
@@ -1316,6 +1339,7 @@ export type Database = {
           updated_at: string
           urgency: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -1356,11 +1380,12 @@ export type Database = {
           last_sync_skipped: number | null
           last_sync_status: string | null
           last_sync_updated: number | null
-          mapping: Json
+          mapping: NonNullable<Json>
           sheet_name: string | null
           spreadsheet_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           enabled?: boolean
@@ -1372,7 +1397,7 @@ export type Database = {
           last_sync_skipped?: number | null
           last_sync_status?: string | null
           last_sync_updated?: number | null
-          mapping?: Json
+          mapping?: NonNullable<Json>
           sheet_name?: string | null
           spreadsheet_id?: string | null
           updated_at?: string
@@ -1388,7 +1413,7 @@ export type Database = {
           last_sync_skipped?: number | null
           last_sync_status?: string | null
           last_sync_updated?: number | null
-          mapping?: Json
+          mapping?: NonNullable<Json>
           sheet_name?: string | null
           spreadsheet_id?: string | null
           updated_at?: string
@@ -1404,6 +1429,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           enabled?: boolean
@@ -1429,6 +1455,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1489,7 +1516,10 @@ export type Database = {
         }
         Returns: Json
       }
-      close_projects_after_pickup_delay: { Args: never; Returns: undefined }
+      close_projects_after_pickup_delay: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       close_projects_for_order: {
         Args: { _order_id: string }
         Returns: undefined
@@ -1503,7 +1533,7 @@ export type Database = {
         Returns: Json
       }
       get_active_pipeline: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           co_date: string
           current_step: string
@@ -1534,9 +1564,12 @@ export type Database = {
           use_outdoor: boolean
         }[]
       }
-      get_attendance_secret: { Args: never; Returns: string }
+      get_attendance_secret: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       get_available_projects: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           claimed_points: number
           code: string
@@ -1568,7 +1601,10 @@ export type Database = {
           username: string
         }[]
       }
-      get_permanent_attendance_token: { Args: never; Returns: string }
+      get_permanent_attendance_token: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       get_project_detail_for_worker: {
         Args: { _project_id: string }
         Returns: Json
@@ -1586,7 +1622,7 @@ export type Database = {
         }[]
       }
       get_repairable_orders: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           id: string
           kota: string
@@ -1612,17 +1648,23 @@ export type Database = {
       lookup_order_by_resi: { Args: { _query: string }; Returns: Json }
       mark_ready_pickup: { Args: { _order_id: string }; Returns: undefined }
       mark_ready_pickup_by_resi: { Args: { _no_resi: string }; Returns: Json }
-      next_project_code: { Args: never; Returns: string }
+      next_project_code: { Args: Record<PropertyKey, never>; Returns: string }
       refresh_order_from_items: { Args: { _oid: string }; Returns: undefined }
-      restore_begin: { Args: never; Returns: number }
+      restore_begin: { Args: Record<PropertyKey, never>; Returns: number }
       restore_bulk: {
         Args: { _rows: Json; _schema: string; _table: string }
         Returns: number
       }
-      restore_finish: { Args: never; Returns: Json }
-      restore_fix_auth_users: { Args: never; Returns: number }
+      restore_finish: { Args: Record<PropertyKey, never>; Returns: Json }
+      restore_fix_auth_users: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       restore_truncate: { Args: { _table: string }; Returns: undefined }
-      rotate_attendance_secret: { Args: never; Returns: string }
+      rotate_attendance_secret: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       set_attendance_note: {
         Args: { _attendance_id: string; _note: string }
         Returns: undefined
