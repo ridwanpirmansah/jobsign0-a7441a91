@@ -36,6 +36,20 @@
       "when": 1796804715994,
       "tag": "0004_allow_home_screen_branding_icons",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796807114418,
+      "tag": "0005_harden_staff_functions_and_self_approval",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796807134861,
+      "tag": "0006_fix_self_payroll_guard",
+      "breakpoints": true
     }
   ]
 }

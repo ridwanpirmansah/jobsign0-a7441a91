@@ -13,7 +13,10 @@ export const Route = createFileRoute("/api/public/shopee/callback")({
           return Response.redirect(`${back}?shopee=error&msg=${encodeURIComponent("Callback tidak lengkap dari Shopee")}`, 302);
         }
         try {
-          const { exchangeCode } = await import("@/lib/shopee.server");
+          const { exchangeCode, verifyCallbackState } = await import("@/lib/shopee.server");
+          if (!(await verifyCallbackState(url.searchParams.get("state") ?? ""))) {
+            return Response.redirect(`${back}?shopee=error&msg=${encodeURIComponent("Tautan otorisasi tidak valid atau kedaluwarsa. Ulangi hubungkan toko.")}`, 302);
+          }
           await exchangeCode(code, shopId);
           return Response.redirect(`${back}?shopee=connected`, 302);
         } catch (e: any) {

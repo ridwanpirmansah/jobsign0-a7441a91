@@ -1586,6 +1586,38 @@ export type Database = {
           use_outdoor: boolean
         }[]
       }
+      get_active_pipeline_impl: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          co_date: string
+          current_step: string
+          customer_name: string
+          cut_qty: number
+          deadline: string
+          ekspedisi: string
+          has_cut: boolean
+          has_kabel: boolean
+          has_potong: boolean
+          has_solder: boolean
+          has_tempel: boolean
+          kabel_qty: number
+          no_resi: string
+          order_id: string
+          order_no: string
+          order_status: string
+          packing_kayu: boolean
+          picked_up_at: string
+          potong_qty: number
+          project_code: string
+          project_id: string
+          project_title: string
+          ready_pickup_at: string
+          solder_qty: number
+          tempel_qty: number
+          total_points: number
+          use_outdoor: boolean
+        }[]
+      }
       get_attendance_location_settings: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1632,11 +1664,32 @@ export type Database = {
           username: string
         }[]
       }
+      get_order_history_impl: {
+        Args: { _limit?: number }
+        Returns: {
+          co_date: string
+          ekspedisi: string
+          kota: string
+          no_resi: string
+          order_id: string
+          order_no: string
+          order_status: string
+          picked_up_at: string
+          projects: Json
+          ready_pickup_at: string
+          text_neon: string
+          username: string
+        }[]
+      }
       get_permanent_attendance_token: {
         Args: Record<PropertyKey, never>
         Returns: string
       }
       get_project_detail_for_worker: {
+        Args: { _project_id: string }
+        Returns: Json
+      }
+      get_project_detail_for_worker_impl: {
         Args: { _project_id: string }
         Returns: Json
       }
@@ -1664,6 +1717,18 @@ export type Database = {
           username: string
         }[]
       }
+      get_repairable_orders_impl: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          kota: string
+          order_no: string
+          project_id: string
+          status: string
+          text_neon: string
+          username: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1672,6 +1737,8 @@ export type Database = {
         Returns: boolean
       }
       is_admin_or_owner: { Args: { _user_id: string }; Returns: boolean }
+      is_own_employee: { Args: { _employee_id: string }; Returns: boolean }
+      is_staff: { Args: { _user_id: string }; Returns: boolean }
       link_project_to_order: {
         Args: { _order_id: string; _project_id: string }
         Returns: undefined
@@ -1679,6 +1746,10 @@ export type Database = {
       lookup_order_by_resi: { Args: { _query: string }; Returns: Json }
       mark_ready_pickup: { Args: { _order_id: string }; Returns: undefined }
       mark_ready_pickup_by_resi: { Args: { _no_resi: string }; Returns: Json }
+      mark_ready_pickup_by_resi_impl: {
+        Args: { _no_resi: string }
+        Returns: Json
+      }
       next_project_code: { Args: Record<PropertyKey, never>; Returns: string }
       refresh_order_from_items: { Args: { _oid: string }; Returns: undefined }
       restore_begin: { Args: Record<PropertyKey, never>; Returns: number }

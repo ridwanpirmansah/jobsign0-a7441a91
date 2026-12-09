@@ -152,7 +152,15 @@ export const clearTable = createServerFn({ method: "POST" })
 export const restoreChunk = createServerFn({ method: "POST" })
   .middleware([requireAppAuth])
   .inputValidator((d: { table: string; rows: any[] }) =>
-    z.object({ table: z.enum(TABLE_KEYS), rows: z.array(z.record(z.any())) }).parse(d),
+    z
+      .object({
+        table: z.enum(TABLE_KEYS),
+        // Only plain column names are accepted; values are bound as JSON, never as SQL.
+        rows: z
+          .array(z.record(z.any()).refine((r) => Object.keys(r).every((k) => /^[a-z_][a-z0-9_]{0,62}$/.test(k)), "Nama kolom tidak valid"))
+          .max(500),
+      })
+      .parse(d),
   )
   .handler(async ({ data, context }) => {
     await requireOwner(context);

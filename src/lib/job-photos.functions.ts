@@ -4,8 +4,8 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const schema = z.object({
   filename: z.string().min(1).max(200),
-  mimeType: z.string().min(3).max(100),
-  dataBase64: z.string().min(10),
+  mimeType: z.string().regex(/^image\/[a-z0-9.+-]+$/i).max(100),
+  dataBase64: z.string().min(10).max(14_000_000), // ~10 MB file
 });
 
 const GATEWAY = "https://connector-gateway.lovable.dev/google_drive";

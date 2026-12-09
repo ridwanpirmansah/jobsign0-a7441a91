@@ -10,6 +10,7 @@ async function requireStaff(ctx: any) {
 export const listOrders = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    await requireStaff(context);
     const { data, error } = await context.supabase
       .from("orders")
       .select(`*, order_items!order_items_order_id_fkey(

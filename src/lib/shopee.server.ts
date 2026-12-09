@@ -84,6 +84,17 @@ function sign(partnerKey: string, base: string) {
   return createHmac("sha256", partnerKey).update(base).digest("hex");
 }
 
+/** Verifies the signed state added to the Shopee consent redirect (valid 30 minutes). */
+export async function verifyCallbackState(state: string): Promise<boolean> {
+  const m = /^(\d{9,12})\.([a-f0-9]{64})$/.exec(state);
+  if (!m) return false;
+  const ts = Number(m[1]);
+  const age = Math.floor(Date.now() / 1000) - ts;
+  if (age < 0 || age > 1800) return false;
+  const { partnerKey } = credentials(await loadSettings());
+  return sign(partnerKey, `callback-state:${ts}`) === m[2];
+}
+
 /** URL consent untuk otorisasi toko. */
 export async function buildAuthUrl(origin?: string): Promise<string> {
   const s = await loadSettings();
@@ -93,7 +104,7 @@ export async function buildAuthUrl(origin?: string): Promise<string> {
   const signature = sign(partnerKey, `${partnerId}${path}${ts}`);
   const base = isValidRedirectUrl(s.redirect_url ?? "") ? s.redirect_url! : (origin ?? "");
   if (!base) throw new Error("Redirect URL belum diatur. Isi Redirect URL di pengaturan Shopee.");
-  const redirect = buildCallbackUrl(base);
+  const redirect = `${buildCallbackUrl(base)}?state=${ts}.${sign(partnerKey, `callback-state:${ts}`)}`;
   const qs = new URLSearchParams({
     partner_id: partnerId,
     timestamp: String(ts),
