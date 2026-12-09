@@ -14,6 +14,28 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_branding: {
+        Row: {
+          favicon_url: string | null
+          id: number
+          logo_url: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          favicon_url?: string | null
+          id?: number
+          logo_url?: string | null
+          updated_at?: string
+        }
+        Update: {
+          favicon_url?: string | null
+          id?: number
+          logo_url?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       attendance_settings: {
         Row: {
           enforce_location: boolean

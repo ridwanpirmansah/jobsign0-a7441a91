@@ -9,6 +9,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
 import { Zap, Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useBranding } from "@/hooks/useBranding";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
@@ -16,6 +17,10 @@ export const Route = createFileRoute("/auth")({
     meta: [
       { title: "Login - Neon Workflow System" },
       { name: "description", content: "Sistem manajemen produksi neon sign & upah karyawan." },
+      { property: "og:title", content: "Login - Neon Workflow System" },
+      { property: "og:description", content: "Sistem manajemen produksi neon sign & upah karyawan." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AuthPage,
@@ -23,6 +28,7 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
+  const { data: branding } = useBranding();
   const [loading, setLoading] = useState(false);
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPass, setLoginPass] = useState("");
@@ -96,13 +102,17 @@ function AuthPage() {
         {/* Logo & Title */}
         <div className="flex flex-col items-center gap-3 mb-8">
           <div
-            className="flex h-16 w-16 items-center justify-center rounded-2xl"
-            style={{
+            className={`flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl ${branding?.logoUrl ? "border bg-background" : ""}`}
+            style={branding?.logoUrl ? undefined : {
               background: "linear-gradient(135deg, #ff4ecd, #ff9050)",
               boxShadow: "0 0 24px rgba(255,78,205,0.35), 0 0 48px rgba(255,144,80,0.2)",
             }}
           >
-            <Zap className="h-8 w-8 text-white" />
+            {branding?.logoUrl ? (
+              <img src={branding.logoUrl} alt="Logo Neon Workflow" className="h-full w-full object-contain" />
+            ) : (
+              <Zap className="h-8 w-8 text-white" />
+            )}
           </div>
           <h1
             className="text-2xl font-extrabold tracking-tight text-center"

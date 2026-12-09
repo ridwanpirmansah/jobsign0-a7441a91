@@ -3,7 +3,7 @@ import { useState } from "react";
 import {
   UserCog, LogOut, Zap, FileSpreadsheet,
   ShoppingBag, Tags, Truck, Shield, DatabaseBackup, ListOrdered,
-  Settings, ChevronDown, Bluetooth,
+  Settings, ChevronDown, Bluetooth, Image as ImageIcon,
 } from "lucide-react";
 
 import {
@@ -19,6 +19,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { hasFeature } from "@/lib/features";
 import { NAV_ITEMS, GROUP_LABELS, GROUP_ORDER, type NavItem, type NavGroup } from "@/lib/nav-items";
 import { useMenuLayout } from "@/hooks/useMenuLayout";
+import { useBranding } from "@/hooks/useBranding";
 
 const settingsItems: NavItem[] = [
   { title: "Master Harga", url: "/owner/prices", icon: Tags, group: "owner" },
@@ -28,6 +29,7 @@ const settingsItems: NavItem[] = [
   { title: "Integrasi Shopee", url: "/owner/shopee", icon: ShoppingBag, group: "owner" },
   { title: "Kelola User", url: "/users", icon: UserCog, group: "owner" },
   { title: "Printer Bluetooth", url: "/settings/printer", icon: Bluetooth, group: "owner" },
+  { title: "Logo & Favicon", url: "/settings/branding", icon: ImageIcon, group: "owner" },
   { title: "Setelan Akses Fitur", url: "/owner/permissions", icon: Shield, group: "owner" },
   { title: "Backup & Restore", url: "/owner/backup", icon: DatabaseBackup, group: "owner" },
 ];
@@ -39,6 +41,7 @@ export function AppSidebar() {
   const collapsed = state === "collapsed";
   const path = useRouterState({ select: (s) => s.location.pathname });
   const { data } = useCurrentUser();
+  const { data: branding } = useBranding();
   const role = data?.role;
   const overrides = data?.overrides ?? {};
   const navigate = useNavigate();
@@ -70,7 +73,7 @@ export function AppSidebar() {
   }
 
   const visibleSettingsItems = role === "admin"
-    ? settingsItems.filter((item) => item.url === "/settings/printer")
+    ? settingsItems.filter((item) => item.url === "/settings/printer" || item.url === "/settings/branding")
     : settingsItems;
   const settingsActive = visibleSettingsItems.some((i) => isActive(i.url));
   const [settingsOpen, setSettingsOpen] = useState(settingsActive);
@@ -92,8 +95,12 @@ export function AppSidebar() {
     <Sidebar collapsible="icon" className="border-r border-slate-800 bg-slate-950 text-slate-200">
       <SidebarHeader className="border-b border-slate-800 bg-slate-950">
         <div className="flex items-center gap-2 px-2 py-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary">
-            <Zap className="h-4 w-4 text-primary-foreground" />
+          <div className={`flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md ${branding?.logoUrl ? "bg-background" : "bg-primary"}`}>
+            {branding?.logoUrl ? (
+              <img src={branding.logoUrl} alt="Logo Neon Workflow" className="h-full w-full object-contain" />
+            ) : (
+              <Zap className="h-4 w-4 text-primary-foreground" />
+            )}
           </div>
           {!collapsed && (
             <div className="min-w-0">

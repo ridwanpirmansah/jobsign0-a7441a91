@@ -15,6 +15,13 @@
       "when": 1796703607464,
       "tag": "0001_resolve_active_order_for_resi_scans",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796803627808,
+      "tag": "0002_add_configurable_app_branding",
+      "breakpoints": true
     }
   ]
 }

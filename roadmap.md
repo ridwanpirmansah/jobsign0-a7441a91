@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Tambahkan pengaturan logo aplikasi dan favicon untuk admin/owner; unggahan nyata, pratinjau sidebar, favicon dinamis, respons gambar, dan pemulihan bawaan terverifikasi tanpa error.
+
 - [x] Perbaiki scan resi ganda agar siap kirim dan pickup selalu menyasar pesanan aktif, bukan Ready Stock/Draft; pencarian resi 737 terverifikasi mengarah ke 737, bukan RS-85.
 - [x] Tambahkan persetujuan semua job log berdasarkan karyawan; 12 tes lulus dan dialog terverifikasi hanya menghitung karyawan terpilih tanpa menyetujui data nyata.
 

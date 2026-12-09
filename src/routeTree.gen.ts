@@ -47,7 +47,9 @@ import { Route as AuthenticatedOwnerShopeeRouteImport } from './routes/_authenti
 import { Route as AuthenticatedOwnerSyncRouteImport } from './routes/_authenticated/owner.sync'
 import { Route as AuthenticatedProjectsIndexRouteImport } from './routes/_authenticated/projects.index'
 import { Route as AuthenticatedProjectsIdRouteImport } from './routes/_authenticated/projects.$id'
+import { Route as AuthenticatedSettingsBrandingRouteImport } from './routes/_authenticated/settings.branding'
 import { Route as AuthenticatedSettingsPrinterRouteImport } from './routes/_authenticated/settings.printer'
+import { Route as ApiPublicBrandingFileRouteImport } from './routes/api/public/branding/$file'
 import { Route as ApiPublicHooksSyncProjectsRouteImport } from './routes/api/public/hooks/sync-projects'
 import { Route as ApiPublicHooksSyncShopeeRouteImport } from './routes/api/public/hooks/sync-shopee'
 import { Route as ApiPublicShopeeCallbackRouteImport } from './routes/api/public/shopee/callback'
@@ -255,12 +257,23 @@ const AuthenticatedProjectsIdRoute = AuthenticatedProjectsIdRouteImport.update({
   path: '/projects/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSettingsBrandingRoute =
+  AuthenticatedSettingsBrandingRouteImport.update({
+    id: '/settings/branding',
+    path: '/settings/branding',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedSettingsPrinterRoute =
   AuthenticatedSettingsPrinterRouteImport.update({
     id: '/settings/printer',
     path: '/settings/printer',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicBrandingFileRoute = ApiPublicBrandingFileRouteImport.update({
+  id: '/api/public/branding/$file',
+  path: '/api/public/branding/$file',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHooksSyncProjectsRoute =
   ApiPublicHooksSyncProjectsRouteImport.update({
     id: '/api/public/hooks/sync-projects',
@@ -316,8 +329,10 @@ export interface FileRoutesByFullPath {
   '/owner/shopee': typeof AuthenticatedOwnerShopeeRoute
   '/owner/sync': typeof AuthenticatedOwnerSyncRoute
   '/projects/$id': typeof AuthenticatedProjectsIdRoute
+  '/settings/branding': typeof AuthenticatedSettingsBrandingRoute
   '/settings/printer': typeof AuthenticatedSettingsPrinterRoute
   '/projects/': typeof AuthenticatedProjectsIndexRoute
+  '/api/public/branding/$file': typeof ApiPublicBrandingFileRoute
   '/api/public/hooks/sync-projects': typeof ApiPublicHooksSyncProjectsRoute
   '/api/public/hooks/sync-shopee': typeof ApiPublicHooksSyncShopeeRoute
   '/api/public/shopee/callback': typeof ApiPublicShopeeCallbackRoute
@@ -359,8 +374,10 @@ export interface FileRoutesByTo {
   '/owner/shopee': typeof AuthenticatedOwnerShopeeRoute
   '/owner/sync': typeof AuthenticatedOwnerSyncRoute
   '/projects/$id': typeof AuthenticatedProjectsIdRoute
+  '/settings/branding': typeof AuthenticatedSettingsBrandingRoute
   '/settings/printer': typeof AuthenticatedSettingsPrinterRoute
   '/projects': typeof AuthenticatedProjectsIndexRoute
+  '/api/public/branding/$file': typeof ApiPublicBrandingFileRoute
   '/api/public/hooks/sync-projects': typeof ApiPublicHooksSyncProjectsRoute
   '/api/public/hooks/sync-shopee': typeof ApiPublicHooksSyncShopeeRoute
   '/api/public/shopee/callback': typeof ApiPublicShopeeCallbackRoute
@@ -404,8 +421,10 @@ export interface FileRoutesById {
   '/_authenticated/owner/shopee': typeof AuthenticatedOwnerShopeeRoute
   '/_authenticated/owner/sync': typeof AuthenticatedOwnerSyncRoute
   '/_authenticated/projects/$id': typeof AuthenticatedProjectsIdRoute
+  '/_authenticated/settings/branding': typeof AuthenticatedSettingsBrandingRoute
   '/_authenticated/settings/printer': typeof AuthenticatedSettingsPrinterRoute
   '/_authenticated/projects/': typeof AuthenticatedProjectsIndexRoute
+  '/api/public/branding/$file': typeof ApiPublicBrandingFileRoute
   '/api/public/hooks/sync-projects': typeof ApiPublicHooksSyncProjectsRoute
   '/api/public/hooks/sync-shopee': typeof ApiPublicHooksSyncShopeeRoute
   '/api/public/shopee/callback': typeof ApiPublicShopeeCallbackRoute
@@ -449,8 +468,10 @@ export interface FileRouteTypes {
     | '/owner/shopee'
     | '/owner/sync'
     | '/projects/$id'
+    | '/settings/branding'
     | '/settings/printer'
     | '/projects/'
+    | '/api/public/branding/$file'
     | '/api/public/hooks/sync-projects'
     | '/api/public/hooks/sync-shopee'
     | '/api/public/shopee/callback'
@@ -492,8 +513,10 @@ export interface FileRouteTypes {
     | '/owner/shopee'
     | '/owner/sync'
     | '/projects/$id'
+    | '/settings/branding'
     | '/settings/printer'
     | '/projects'
+    | '/api/public/branding/$file'
     | '/api/public/hooks/sync-projects'
     | '/api/public/hooks/sync-shopee'
     | '/api/public/shopee/callback'
@@ -536,8 +559,10 @@ export interface FileRouteTypes {
     | '/_authenticated/owner/shopee'
     | '/_authenticated/owner/sync'
     | '/_authenticated/projects/$id'
+    | '/_authenticated/settings/branding'
     | '/_authenticated/settings/printer'
     | '/_authenticated/projects/'
+    | '/api/public/branding/$file'
     | '/api/public/hooks/sync-projects'
     | '/api/public/hooks/sync-shopee'
     | '/api/public/shopee/callback'
@@ -547,6 +572,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ApiPublicBrandingFileRoute: typeof ApiPublicBrandingFileRoute
   ApiPublicHooksSyncProjectsRoute: typeof ApiPublicHooksSyncProjectsRoute
   ApiPublicHooksSyncShopeeRoute: typeof ApiPublicHooksSyncShopeeRoute
   ApiPublicShopeeCallbackRoute: typeof ApiPublicShopeeCallbackRoute
@@ -820,12 +846,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProjectsIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/settings/branding': {
+      id: '/_authenticated/settings/branding'
+      path: '/settings/branding'
+      fullPath: '/settings/branding'
+      preLoaderRoute: typeof AuthenticatedSettingsBrandingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/settings/printer': {
       id: '/_authenticated/settings/printer'
       path: '/settings/printer'
       fullPath: '/settings/printer'
       preLoaderRoute: typeof AuthenticatedSettingsPrinterRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/public/branding/$file': {
+      id: '/api/public/branding/$file'
+      path: '/api/public/branding/$file'
+      fullPath: '/api/public/branding/$file'
+      preLoaderRoute: typeof ApiPublicBrandingFileRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/hooks/sync-projects': {
       id: '/api/public/hooks/sync-projects'
@@ -886,6 +926,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedOwnerShopeeRoute: typeof AuthenticatedOwnerShopeeRoute
   AuthenticatedOwnerSyncRoute: typeof AuthenticatedOwnerSyncRoute
   AuthenticatedProjectsIdRoute: typeof AuthenticatedProjectsIdRoute
+  AuthenticatedSettingsBrandingRoute: typeof AuthenticatedSettingsBrandingRoute
   AuthenticatedSettingsPrinterRoute: typeof AuthenticatedSettingsPrinterRoute
   AuthenticatedProjectsIndexRoute: typeof AuthenticatedProjectsIndexRoute
 }
@@ -926,6 +967,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedOwnerShopeeRoute: AuthenticatedOwnerShopeeRoute,
   AuthenticatedOwnerSyncRoute: AuthenticatedOwnerSyncRoute,
   AuthenticatedProjectsIdRoute: AuthenticatedProjectsIdRoute,
+  AuthenticatedSettingsBrandingRoute: AuthenticatedSettingsBrandingRoute,
   AuthenticatedSettingsPrinterRoute: AuthenticatedSettingsPrinterRoute,
   AuthenticatedProjectsIndexRoute: AuthenticatedProjectsIndexRoute,
 }
@@ -937,6 +979,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ApiPublicBrandingFileRoute: ApiPublicBrandingFileRoute,
   ApiPublicHooksSyncProjectsRoute: ApiPublicHooksSyncProjectsRoute,
   ApiPublicHooksSyncShopeeRoute: ApiPublicHooksSyncShopeeRoute,
   ApiPublicShopeeCallbackRoute: ApiPublicShopeeCallbackRoute,
