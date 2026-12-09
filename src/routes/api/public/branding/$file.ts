@@ -12,7 +12,17 @@ export const Route = createFileRoute("/api/public/branding/$file")({
 
         const { getAdminClient } = await import("@/lib/admin-client.server");
         const { data, error } = await getAdminClient().storage.from("branding").download(parsed.data);
-        if (error || !data) return new Response("Not found", { status: 404 });
+        if (error || !data) {
+          // Missing generated home-screen icon must never break install: fall back to the default icon.
+          if (parsed.data.startsWith("app-icon-")) {
+            const size = parsed.data.includes("512") ? "512" : "192";
+            return new Response(null, {
+              status: 302,
+              headers: { Location: `/icon-${size}.png`, "Cache-Control": "no-store" },
+            });
+          }
+          return new Response("Not found", { status: 404 });
+        }
 
         return new Response(data, {
           headers: {
