@@ -1,8 +1,9 @@
 import { useEffect } from "react";
 import { useBranding } from "@/hooks/useBranding";
 import { resolveFaviconUrl } from "@/lib/branding";
+import { resolveHomeScreenIcon, resolveManifestUrl } from "@/lib/branding-manifest";
 
-function setIconLink(rel: string, href: string, sizes?: string) {
+function setIconLink(rel: string, href: string, sizes: string) {
   let link = document.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`);
   if (!link) {
     link = document.createElement("link");
@@ -11,17 +12,31 @@ function setIconLink(rel: string, href: string, sizes?: string) {
   }
   link.type = "image/png";
   link.href = href;
-  if (sizes) link.sizes = sizes;
+  link.sizes = sizes;
+}
+
+function setManifestLink(href: string) {
+  let link = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+  if (!link) {
+    link = document.createElement("link");
+    link.rel = "manifest";
+    document.head.appendChild(link);
+  }
+  link.href = href;
 }
 
 export function BrandingFavicon() {
   const { data } = useBranding();
-  const faviconUrl = resolveFaviconUrl(data ?? { logoUrl: null, faviconUrl: null });
+  const branding = data ?? { logoUrl: null, faviconUrl: null };
+  const faviconUrl = resolveFaviconUrl(branding);
+  const homeScreenIcon = resolveHomeScreenIcon(branding);
+  const manifestUrl = resolveManifestUrl(branding);
 
   useEffect(() => {
-    setIconLink("icon", faviconUrl);
-    setIconLink("apple-touch-icon", faviconUrl, "192x192");
-  }, [faviconUrl]);
+    setIconLink("icon", faviconUrl, "any");
+    setIconLink("apple-touch-icon", homeScreenIcon, branding.logoUrl || branding.faviconUrl ? "512x512" : "192x192");
+    setManifestLink(manifestUrl);
+  }, [faviconUrl, homeScreenIcon, manifestUrl, branding.logoUrl]);
 
   return null;
 }

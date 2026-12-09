@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
-const brandingFileSchema = z.enum(["logo.png", "favicon.png"]);
+const brandingFileSchema = z.enum(["logo.png", "favicon.png", "app-icon-192.png", "app-icon-512.png"]);
 
 export const Route = createFileRoute("/api/public/branding/$file")({
   server: {

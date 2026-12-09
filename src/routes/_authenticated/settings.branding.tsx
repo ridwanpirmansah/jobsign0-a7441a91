@@ -237,7 +237,7 @@ function BrandingSettingsPage() {
             {resetMutation.isPending ? "Memulihkan..." : "Gunakan Bawaan"}
           </Button>
           <span className="flex items-center gap-1 text-xs text-muted-foreground">
-            <Upload className="h-3 w-3" /> Gambar diproses menjadi PNG agar konsisten di browser.
+            <Upload className="h-3 w-3" /> Ikon layar utama juga dibuat otomatis. iPhone dapat memerlukan pemasangan ulang.
           </span>
         </CardContent>
       </Card>

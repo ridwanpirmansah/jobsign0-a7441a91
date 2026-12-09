@@ -60,7 +60,10 @@ function canvasToPng(canvas: HTMLCanvasElement): Promise<Blob> {
   });
 }
 
-export async function prepareBrandingImage(file: File, kind: "logo" | "favicon"): Promise<Blob> {
+export async function prepareBrandingImage(
+  file: File,
+  kind: "logo" | "favicon" | "app-icon-192" | "app-icon-512",
+): Promise<Blob> {
   const validationError = validateBrandingFile(file);
   if (validationError) throw new Error(validationError);
   const image = await loadImage(file);
@@ -68,13 +71,20 @@ export async function prepareBrandingImage(file: File, kind: "logo" | "favicon")
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Browser tidak mendukung pemrosesan gambar");
 
-  if (kind === "favicon") {
-    canvas.width = 512;
-    canvas.height = 512;
-    const scale = Math.min(512 / image.naturalWidth, 512 / image.naturalHeight);
+  const squareSize = kind === "favicon" || kind === "app-icon-512" ? 512 : kind === "app-icon-192" ? 192 : null;
+  if (squareSize) {
+    canvas.width = squareSize;
+    canvas.height = squareSize;
+    const scale = Math.min(squareSize / image.naturalWidth, squareSize / image.naturalHeight);
     const width = Math.max(1, Math.round(image.naturalWidth * scale));
     const height = Math.max(1, Math.round(image.naturalHeight * scale));
-    context.drawImage(image, Math.round((512 - width) / 2), Math.round((512 - height) / 2), width, height);
+    context.drawImage(
+      image,
+      Math.round((squareSize - width) / 2),
+      Math.round((squareSize - height) / 2),
+      width,
+      height,
+    );
   } else {
     const scale = Math.min(1, 1024 / image.naturalWidth, 1024 / image.naturalHeight);
     canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
@@ -85,17 +95,33 @@ export async function prepareBrandingImage(file: File, kind: "logo" | "favicon")
 }
 
 export async function uploadBrandingImage(kind: "logo" | "favicon", file: File): Promise<string> {
-  const image = await prepareBrandingImage(file, kind);
-  const path = `${kind}.png`;
-  const { error } = await supabase.storage.from("branding").upload(path, image, {
-    contentType: "image/png",
-    upsert: true,
-  });
-  if (error) throw new Error(`Gagal mengunggah ${kind === "logo" ? "logo" : "favicon"}: ${error.message}`);
-  return `/api/public/branding/${path}?v=${Date.now()}`;
+  const assets = kind === "logo"
+    ? await Promise.all([
+        prepareBrandingImage(file, "logo").then((image) => ({ path: "logo.png", image })),
+        prepareBrandingImage(file, "app-icon-192").then((image) => ({ path: "app-icon-192.png", image })),
+        prepareBrandingImage(file, "app-icon-512").then((image) => ({ path: "app-icon-512.png", image })),
+      ])
+    : [{ path: "favicon.png", image: await prepareBrandingImage(file, "favicon") }];
+
+  const results = await Promise.all(
+    assets.map(async (asset) => ({
+      path: asset.path,
+      result: await supabase.storage.from("branding").upload(asset.path, asset.image, {
+        contentType: "image/png",
+        upsert: true,
+      }),
+    })),
+  );
+  const failed = results.find((entry) => entry.result.error);
+  if (failed?.result.error) {
+    throw new Error(`Gagal mengunggah ${kind === "logo" ? "logo" : "favicon"}: ${failed.result.error.message}`);
+  }
+  return `/api/public/branding/${kind}.png?v=${Date.now()}`;
 }
 
 export async function removeBrandingImages(): Promise<void> {
-  const { error } = await supabase.storage.from("branding").remove(["logo.png", "favicon.png"]);
+  const { error } = await supabase.storage
+    .from("branding")
+    .remove(["logo.png", "favicon.png", "app-icon-192.png", "app-icon-512.png"]);
   if (error) throw new Error(error.message);
 }

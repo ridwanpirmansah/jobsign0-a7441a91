@@ -5042,7 +5042,7 @@ FOR INSERT
 TO authenticated
 WITH CHECK (
   bucket_id = 'branding'
-  AND name IN ('logo.png', 'favicon.png')
+  AND name IN ('logo.png', 'favicon.png', 'app-icon-192.png', 'app-icon-512.png')
   AND public.is_admin_or_owner(auth.uid())
 );
 
@@ -5052,12 +5052,12 @@ FOR UPDATE
 TO authenticated
 USING (
   bucket_id = 'branding'
-  AND name IN ('logo.png', 'favicon.png')
+  AND name IN ('logo.png', 'favicon.png', 'app-icon-192.png', 'app-icon-512.png')
   AND public.is_admin_or_owner(auth.uid())
 )
 WITH CHECK (
   bucket_id = 'branding'
-  AND name IN ('logo.png', 'favicon.png')
+  AND name IN ('logo.png', 'favicon.png', 'app-icon-192.png', 'app-icon-512.png')
   AND public.is_admin_or_owner(auth.uid())
 );
 
@@ -5067,6 +5067,6 @@ FOR DELETE
 TO authenticated
 USING (
   bucket_id = 'branding'
-  AND name IN ('logo.png', 'favicon.png')
+  AND name IN ('logo.png', 'favicon.png', 'app-icon-192.png', 'app-icon-512.png')
   AND public.is_admin_or_owner(auth.uid())
 );

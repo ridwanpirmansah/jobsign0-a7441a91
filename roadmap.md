@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Buat ikon layar utama mengikuti logo melalui manifest dinamis dan gambar berversi; ikon 192/512, ikon sentuh iPhone, dan reset bawaan terverifikasi. iPhone tetap dapat memerlukan pemasangan ulang karena cache iOS.
+
 - [x] Perbaiki hanya empat temuan akses terpilih pada absensi, catatan belanja, pesanan, dan tarif; pemindaian ulang bersih untuk keempatnya dan lima halaman terkait berhasil dibuka tanpa error.
 
 - [x] Tambahkan pengaturan logo aplikasi dan favicon untuk admin/owner; unggahan nyata, pratinjau sidebar, favicon dinamis, respons gambar, dan pemulihan bawaan terverifikasi tanpa error.

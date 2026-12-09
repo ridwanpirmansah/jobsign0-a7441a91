@@ -29,6 +29,13 @@
       "when": 1796804164676,
       "tag": "0003_restrict_selected_permissive_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796804715994,
+      "tag": "0004_allow_home_screen_branding_icons",
+      "breakpoints": true
     }
   ]
 }
