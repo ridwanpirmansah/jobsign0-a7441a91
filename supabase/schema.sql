@@ -3572,7 +3572,7 @@ CREATE POLICY "auth read carriers" ON public.shipping_carriers FOR SELECT TO aut
 -- Name: orders auth read orders; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY "auth read orders" ON public.orders FOR SELECT TO authenticated USING (true);
+CREATE POLICY "auth read orders" ON public.orders FOR SELECT TO authenticated USING (public.is_admin_or_owner(auth.uid()) OR (created_by = auth.uid()) OR (public.has_role(auth.uid(), 'karyawan'::public.app_role) AND (status = ANY (ARRAY['active'::text, 'return'::text]))));
 
 
 --
@@ -3586,14 +3586,30 @@ CREATE POLICY "auth read prices" ON public.material_prices FOR SELECT TO authent
 -- Name: job_rates auth read rates; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY "auth read rates" ON public.job_rates FOR SELECT TO authenticated USING (true);
+CREATE POLICY "auth read rates" ON public.job_rates FOR SELECT TO authenticated USING (public.is_admin_or_owner(auth.uid()) OR (active = true));
 
 
 --
 -- Name: attendance_settings authenticated read attendance settings meta; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY "authenticated read attendance settings meta" ON public.attendance_settings FOR SELECT TO authenticated USING (true);
+CREATE OR REPLACE FUNCTION public.get_attendance_location_settings()
+RETURNS TABLE (workshop_lat double precision, workshop_lng double precision, radius_meters integer, enforce_location boolean)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $fn$
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Unauthorized';
+  END IF;
+  RETURN QUERY
+    SELECT s.workshop_lat, s.workshop_lng, s.radius_meters, s.enforce_location
+    FROM public.attendance_settings AS s
+    WHERE s.id = 1;
+END;
+$fn$;
+REVOKE ALL ON FUNCTION public.get_attendance_location_settings() FROM public, anon;
+GRANT EXECUTE ON FUNCTION public.get_attendance_location_settings() TO authenticated;
+
+CREATE POLICY "authenticated read attendance settings meta" ON public.attendance_settings FOR SELECT TO authenticated USING (public.is_admin_or_owner(auth.uid()));
 
 
 --
@@ -3880,14 +3896,14 @@ CREATE POLICY shopping_notes_insert_authenticated ON public.shopping_notes FOR I
 -- Name: shopping_notes shopping_notes_select_authenticated; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY shopping_notes_select_authenticated ON public.shopping_notes FOR SELECT TO authenticated USING (true);
+CREATE POLICY shopping_notes_select_authenticated ON public.shopping_notes FOR SELECT TO authenticated USING (public.is_admin_or_owner(auth.uid()) OR (created_by = auth.uid()) OR (purchased_by = auth.uid()));
 
 
 --
 -- Name: shopping_notes shopping_notes_update_own_or_admin; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY shopping_notes_update_own_or_admin ON public.shopping_notes FOR UPDATE TO authenticated USING (((auth.uid() = created_by) OR public.is_admin_or_owner(auth.uid()) OR (status = 'pending'::text))) WITH CHECK (true);
+CREATE POLICY shopping_notes_update_own_or_admin ON public.shopping_notes FOR UPDATE TO authenticated USING (public.is_admin_or_owner(auth.uid()) OR (created_by = auth.uid()) OR (purchased_by = auth.uid())) WITH CHECK (public.is_admin_or_owner(auth.uid()) OR ((created_by = auth.uid()) AND (status = ANY (ARRAY['pending'::text, 'purchased'::text])) AND (((status = 'pending'::text) AND (purchased_by IS NULL)) OR ((status = 'purchased'::text) AND (purchased_by = auth.uid())))));
 
 
 --

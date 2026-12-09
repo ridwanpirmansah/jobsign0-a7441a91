@@ -1586,6 +1586,15 @@ export type Database = {
           use_outdoor: boolean
         }[]
       }
+      get_attendance_location_settings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          enforce_location: boolean
+          radius_meters: number
+          workshop_lat: number
+          workshop_lng: number
+        }[]
+      }
       get_attendance_secret: {
         Args: Record<PropertyKey, never>
         Returns: string

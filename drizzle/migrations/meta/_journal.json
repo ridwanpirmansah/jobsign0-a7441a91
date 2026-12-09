@@ -22,6 +22,13 @@
       "when": 1796803627808,
       "tag": "0002_add_configurable_app_branding",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796804164676,
+      "tag": "0003_restrict_selected_permissive_policies",
+      "breakpoints": true
     }
   ]
 }

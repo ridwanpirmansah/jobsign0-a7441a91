@@ -50,9 +50,7 @@ function ScanPage() {
     queryKey: ["att-settings-meta"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("attendance_settings")
-        .select("enforce_location, radius_meters, workshop_lat, workshop_lng")
-        .eq("id", 1)
+        .rpc("get_attendance_location_settings")
         .maybeSingle();
       if (error) throw error;
       return data;

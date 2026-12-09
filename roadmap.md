@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Perbaiki hanya empat temuan akses terpilih pada absensi, catatan belanja, pesanan, dan tarif; pemindaian ulang bersih untuk keempatnya dan lima halaman terkait berhasil dibuka tanpa error.
+
 - [x] Tambahkan pengaturan logo aplikasi dan favicon untuk admin/owner; unggahan nyata, pratinjau sidebar, favicon dinamis, respons gambar, dan pemulihan bawaan terverifikasi tanpa error.
 
 - [x] Perbaiki scan resi ganda agar siap kirim dan pickup selalu menyasar pesanan aktif, bukan Ready Stock/Draft; pencarian resi 737 terverifikasi mengarah ke 737, bukan RS-85.
