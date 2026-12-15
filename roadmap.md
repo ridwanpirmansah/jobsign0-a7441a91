@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Tambahkan unggah PDF resi Shopee manual (nomor resi opsional) pada order dari toko yang belum terintegrasi, lalu sediakan preview/download/cetak untuk karyawan.
+- [x] Tambahkan unggah PDF resi Shopee manual (nomor resi opsional) pada order dari toko yang belum terintegrasi; unggahan nyata dan preview/download/cetak sebagai karyawan terverifikasi.
 
 - [x] Buat ikon layar utama mengikuti logo melalui manifest dinamis dan gambar berversi; ikon 192/512, ikon sentuh iPhone, dan reset bawaan terverifikasi. iPhone tetap dapat memerlukan pemasangan ulang karena cache iOS.
 
