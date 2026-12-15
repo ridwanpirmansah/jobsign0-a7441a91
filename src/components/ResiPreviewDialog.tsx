@@ -84,7 +84,7 @@ export function ResiPreviewDialog({
             <DialogTitle>Resi Shopee</DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
-            {loadingShopee && <p className="text-sm text-muted-foreground">Mengambil resi dari Shopee...</p>}
+            {loadingShopee && <p className="text-sm text-muted-foreground">Memuat PDF resi tersimpan...</p>}
             {shopeeErr && <p className="text-sm text-destructive">{shopeeErr}</p>}
             {shopeeUrl && (
               <>

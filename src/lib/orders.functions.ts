@@ -1,6 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import {
+  MAX_MANUAL_SHOPEE_PDF_BASE64_LENGTH,
+  canUploadManualShopeeLabel,
+  hasPdfSignature,
+} from "@/lib/manual-shopee-label";
 
 async function requireStaff(ctx: any) {
   const { data } = await ctx.supabase.rpc("is_admin_or_owner", { _user_id: ctx.userId });
@@ -84,6 +89,46 @@ export const upsertOrder = createServerFn({ method: "POST" })
       if (error) throw new Error(error.message);
       return { ok: true, id: ins.id };
     }
+  });
+
+export const uploadManualShopeeLabel = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z.object({
+      order_id: z.string().uuid(),
+      filename: z.string().trim().min(1).max(200).regex(/\.pdf$/i, "File resi harus berupa PDF"),
+      pdf_base64: z.string().min(100).max(MAX_MANUAL_SHOPEE_PDF_BASE64_LENGTH),
+    }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    await requireStaff(context);
+    if (!hasPdfSignature(data.pdf_base64)) throw new Error("Isi file bukan PDF yang valid");
+
+    const { data: order, error: readError } = await context.supabase
+      .from("orders")
+      .select("id, source, shopee_shop_id")
+      .eq("id", data.order_id)
+      .maybeSingle();
+    if (readError) throw new Error(readError.message);
+    if (!order || !canUploadManualShopeeLabel(order.source, order.shopee_shop_id)) {
+      throw new Error("Unggah manual hanya untuk order Shopee dari toko yang belum terintegrasi");
+    }
+
+    const { data: mapping, error: mapError } = await context.supabase
+      .from("shopee_order_map")
+      .select("id")
+      .eq("order_id", data.order_id)
+      .maybeSingle();
+    if (mapError) throw new Error(mapError.message);
+    if (mapping) throw new Error("Resi order Shopee terintegrasi harus mengikuti hasil impor");
+
+    const { error } = await context.supabase
+      .from("orders")
+      .update({ shopee_label_pdf: data.pdf_base64 })
+      .eq("id", data.order_id)
+      .is("shopee_shop_id", null);
+    if (error) throw new Error(error.message);
+    return { ok: true, order_id: data.order_id };
   });
 
 export const deleteOrder = createServerFn({ method: "POST" })

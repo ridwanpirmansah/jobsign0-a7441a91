@@ -112,6 +112,20 @@ function StatusPage() {
     refetchInterval: 30000,
   });
 
+  const { data: labelRows } = useQuery({
+    queryKey: ["orders-with-pdf-labels"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("orders")
+        .select("id")
+        .not("shopee_label_pdf", "is", null)
+        .limit(2000);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const labelOrderIds = useMemo(() => new Set((labelRows ?? []).map((r) => r.id)), [labelRows]);
+
   const filtered = useMemo(() => {
     const q = filter.trim().toLowerCase();
     let list = (rows ?? []).filter((r) => {
@@ -213,7 +227,7 @@ function StatusPage() {
     toast.error(`Resi/order "${text}" tidak ditemukan`);
   };
 
-  const openPreview = async (orderId: string, fallback: Partial<ResiPayload> & { no_resi: string }) => {
+  const openPreview = async (orderId: string, fallback: Omit<Partial<ResiPayload>, "no_resi"> & { no_resi?: string | null }) => {
     const { data, error } = await supabase
       .from("orders")
       .select("no_resi, ekspedisi, co_date, kota, text_neon, username, phone, order_no, source")
@@ -224,7 +238,7 @@ function StatusPage() {
       return;
     }
     setPreviewPayload({
-      no_resi: data.no_resi || fallback.no_resi,
+      no_resi: data.no_resi || fallback.no_resi || "",
       ekspedisi: data.ekspedisi ?? fallback.ekspedisi ?? null,
       co_date: data.co_date ?? fallback.co_date ?? null,
       kota: data.kota ?? fallback.kota ?? null,
@@ -354,8 +368,8 @@ function StatusPage() {
                 key={g.key}
                 row={g.rows[0]}
                 onClick={() => setSelectedId(g.rows[0].project_id)}
-                onPreview={g.rows[0].no_resi && g.rows[0].order_id ? () => openPreview(g.rows[0].order_id!, {
-                  no_resi: g.rows[0].no_resi!,
+                onPreview={(g.rows[0].no_resi || labelOrderIds.has(g.rows[0].order_id ?? "")) && g.rows[0].order_id ? () => openPreview(g.rows[0].order_id!, {
+                  no_resi: g.rows[0].no_resi,
                   ekspedisi: g.rows[0].ekspedisi,
                   co_date: g.rows[0].co_date,
                   username: g.rows[0].customer_name,
@@ -383,13 +397,13 @@ function StatusPage() {
                       <PackageCheck className="h-3 w-3" /> Siap dikemas
                     </span>
                   )}
-                  {g.rows[0].no_resi && g.rows[0].order_id && (
+                  {(g.rows[0].no_resi || labelOrderIds.has(g.rows[0].order_id ?? "")) && g.rows[0].order_id && (
                     <button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         openPreview(g.rows[0].order_id!, {
-                          no_resi: g.rows[0].no_resi!,
+                          no_resi: g.rows[0].no_resi,
                           ekspedisi: g.rows[0].ekspedisi,
                           co_date: g.rows[0].co_date,
                           username: g.rows[0].customer_name,
@@ -465,8 +479,8 @@ function StatusPage() {
         open={historyOpen && !previewPayload}
         onOpenChange={setHistoryOpen}
         onOpenDetail={(pid) => { setHistoryOpen(false); setSelectedId(pid); }}
+        labelOrderIds={labelOrderIds}
         onPreview={(row) => {
-          if (!row.no_resi) return;
           void openPreview(row.order_id, { ...row, no_resi: row.no_resi });
         }}
       />
@@ -482,11 +496,12 @@ type HistoryRow = {
   projects: HistoryProject[];
 };
 
-function HistoryDialog({ open, onOpenChange, onOpenDetail, onPreview }: {
+function HistoryDialog({ open, onOpenChange, onOpenDetail, onPreview, labelOrderIds }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   onOpenDetail: (projectId: string) => void;
   onPreview: (row: HistoryRow) => void;
+  labelOrderIds: Set<string>;
 }) {
   const [q, setQ] = useState("");
   const { data, isLoading } = useQuery({
@@ -581,7 +596,7 @@ function HistoryDialog({ open, onOpenChange, onOpenDetail, onPreview }: {
                     <Badge className={`shrink-0 gap-1 border-transparent ${r.picked_up_at ? "bg-green-600" : "bg-slate-500"} text-white`}>
                       <Truck className="h-3 w-3" /> {r.picked_up_at ? "Dikirim" : "Selesai"}
                     </Badge>
-                    {r.no_resi && (
+                    {(r.no_resi || labelOrderIds.has(r.order_id)) && (
                       <Button
                         type="button"
                         variant="outline"

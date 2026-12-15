@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   listOrders, listPrices, upsertOrder, deleteOrder,
   listOrderItems, upsertOrderItem, deleteOrderItem, listReadyStockAvailable, listDraftAvailable,
-  markReadyPickup, listCarriers, getStockSourceSpec, consumeStockSource,
+  markReadyPickup, listCarriers, getStockSourceSpec, consumeStockSource, uploadManualShopeeLabel,
 } from "@/lib/orders.functions";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,7 +26,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import {
   ShoppingBag, Plus, Pencil, Trash2, Copy, ArrowUp, ArrowDown, ArrowUpDown,
-  Package, Boxes, ChevronRight, ChevronDown, Truck, PackageCheck, Wand2, Printer, FileEdit, Bluetooth,
+  Package, Boxes, ChevronRight, ChevronDown, Truck, PackageCheck, Wand2, Printer, FileEdit, Bluetooth, FileUp,
 } from "lucide-react";
 
 import { toast } from "sonner";
@@ -39,6 +39,7 @@ import { WorkflowTabs } from "@/components/WorkflowTabs";
 import { TablePagination } from "@/components/TablePagination";
 import { ShopeeImportDialog } from "@/components/ShopeeImportDialog";
 import { matchesOrderSearch } from "@/lib/order-identity";
+import { fileToBase64, manualShopeePdfError } from "@/lib/manual-shopee-label";
 
 export const Route = createFileRoute("/_authenticated/orders")({
   component: () => <OrdersPage mode="orders" />,
@@ -160,6 +161,8 @@ type HeaderForm = {
   text_neon?: string;
   ready_pickup_at?: string | null;
   picked_up_at?: string | null;
+  shopee_shop_id?: string | null;
+  has_shopee_label_pdf?: boolean;
 };
 
 // Ekspedisi dikelola dinamis via table `shipping_carriers`
@@ -211,6 +214,7 @@ function emptyHeader(nextOrderNo = "", status: OrderStatus = "active"): HeaderFo
     payment: "", dp: "", split: "", notes: "",
     no_resi: "", ekspedisi: "",
     deadline: "", packing_kayu: false,
+    shopee_shop_id: null, has_shopee_label_pdf: false,
   };
 }
 
@@ -305,6 +309,7 @@ export function OrdersPage({ mode = "orders" }: { mode?: "orders" | "ready_stock
   const markPickup = useServerFn(markReadyPickup);
   const fetchStockSpec = useServerFn(getStockSourceSpec);
   const consumeSource = useServerFn(consumeStockSource);
+  const uploadShopeePdf = useServerFn(uploadManualShopeeLabel);
 
 
   const qc = useQueryClient();
@@ -347,6 +352,9 @@ export function OrdersPage({ mode = "orders" }: { mode?: "orders" | "ready_stock
   const [items, setItems] = useState<ItemForm[]>([]);
   const [shopeeLabelLoading, setShopeeLabelLoading] = useState(false);
   const [resiPreview, setResiPreview] = useState<ResiPreviewPayload | null>(null);
+  const [manualShopeePdf, setManualShopeePdf] = useState<File | null>(null);
+  const isIntegratedShopee = header.source === "shopee" && !!header.shopee_shop_id;
+  const isManualShopee = header.source === "shopee" && !header.shopee_shop_id;
 
   const [expandedItemKey, setExpandedItemKey] = useState<string | null>(null);
   const [page, setPage] = useState(1);
@@ -415,6 +423,7 @@ export function OrdersPage({ mode = "orders" }: { mode?: "orders" | "ready_stock
   }, [open, header.id, itemsQ.data]);
 
   const openNew = () => {
+    setManualShopeePdf(null);
     setHeader(emptyHeader(isReady ? nextReadyStockNo : nextOrderNo, isReady ? "ready_stock" : isDraft ? "draft" : "active"));
     const first = emptyItem(1, priceMap, "custom");
     setItems([first]);
@@ -422,6 +431,7 @@ export function OrdersPage({ mode = "orders" }: { mode?: "orders" | "ready_stock
     setOpen(true);
   };
   const openEdit = (o: any) => {
+    setManualShopeePdf(null);
     setHeader({
       id: o.id, source: o.source, status: (o.status as OrderStatus) ?? "active",
       order_no: o.order_no, co_date: o.co_date ?? "",
@@ -434,6 +444,8 @@ export function OrdersPage({ mode = "orders" }: { mode?: "orders" | "ready_stock
       text_neon: o.text_neon ?? "",
       ready_pickup_at: o.ready_pickup_at ?? null,
       picked_up_at: o.picked_up_at ?? null,
+      shopee_shop_id: o.shopee_shop_id ?? null,
+      has_shopee_label_pdf: !!o.shopee_label_pdf,
     });
     setItems([]); // will be filled by itemsQ effect
     setExpandedItemKey(null);
@@ -441,6 +453,7 @@ export function OrdersPage({ mode = "orders" }: { mode?: "orders" | "ready_stock
   };
 
   const openDuplicate = async (o: any) => {
+    setManualShopeePdf(null);
     setHeader({
       source: o.source, status: (o.status as OrderStatus) ?? "active",
       order_no: isReady ? nextReadyStockNo : nextOrderNo,
@@ -451,6 +464,7 @@ export function OrdersPage({ mode = "orders" }: { mode?: "orders" | "ready_stock
       no_resi: "", ekspedisi: o.ekspedisi ?? "",
       deadline: o.deadline ?? "",
       packing_kayu: !!o.packing_kayu,
+      shopee_shop_id: null, has_shopee_label_pdf: false,
     });
     setItems([emptyItem(1, priceMap)]);
     setExpandedItemKey(null);
@@ -634,10 +648,27 @@ export function OrdersPage({ mode = "orders" }: { mode?: "orders" | "ready_stock
         }
       }
 
-      return { orderId };
+      let labelError: string | null = null;
+      if (manualShopeePdf) {
+        try {
+          const fileError = manualShopeePdfError(manualShopeePdf);
+          if (fileError) throw new Error(fileError);
+          if (!isManualShopee) throw new Error("PDF manual hanya untuk order Shopee yang belum terintegrasi");
+          const pdfBase64 = await fileToBase64(manualShopeePdf);
+          await uploadShopeePdf({
+            data: { order_id: orderId, filename: manualShopeePdf.name, pdf_base64: pdfBase64 },
+          });
+        } catch (e: any) {
+          labelError = e?.message ?? "Gagal mengunggah PDF resi";
+        }
+      }
+
+      return { orderId, labelError };
     },
-    onSuccess: () => {
-      toast.success(header.id ? "Order diperbarui" : "Order ditambahkan");
+    onSuccess: ({ labelError }) => {
+      if (labelError) toast.warning(`Order tersimpan, tetapi PDF resi gagal diunggah: ${labelError}`);
+      else toast.success(header.id ? "Order diperbarui" : "Order ditambahkan");
+      setManualShopeePdf(null);
       setOpen(false);
       qc.invalidateQueries({ queryKey: ["orders"] });
       qc.invalidateQueries({ queryKey: ["rs-available"] });
@@ -790,13 +821,16 @@ export function OrdersPage({ mode = "orders" }: { mode?: "orders" | "ready_stock
               <div>
                 <Label className="flex items-center gap-1"><Truck className="h-3.5 w-3.5"/> No Resi</Label>
                 <Input
-                  placeholder="Nomor resi pengiriman"
+                  placeholder={isManualShopee ? "Opsional, sesuai PDF" : "Nomor resi pengiriman"}
                   value={header.no_resi}
-                  readOnly={header.source === "shopee"}
+                  readOnly={isIntegratedShopee}
                   onChange={(e) => setHeader((f) => ({ ...f, no_resi: e.target.value }))}
                 />
-                {header.source === "shopee" && (
+                {isIntegratedShopee && (
                   <p className="text-xs text-muted-foreground mt-1">Resi mengikuti Shopee (tidak bisa diubah manual).</p>
+                )}
+                {isManualShopee && (
+                  <p className="text-xs text-muted-foreground mt-1">Nomor resi opsional. Isi sesuai PDF, jangan membuat nomor sendiri.</p>
                 )}
 
               </div>
@@ -876,6 +910,37 @@ export function OrdersPage({ mode = "orders" }: { mode?: "orders" | "ready_stock
 
                 </div>
               </div>
+              {isManualShopee && (
+                <div className="sm:col-span-2 md:col-span-3 rounded-lg border border-dashed p-3 space-y-2">
+                  <Label htmlFor="manual-shopee-pdf" className="flex items-center gap-1">
+                    <FileUp className="h-3.5 w-3.5" /> PDF Resi Shopee Manual
+                  </Label>
+                  <Input
+                    id="manual-shopee-pdf"
+                    type="file"
+                    accept="application/pdf,.pdf"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0] ?? null;
+                      if (!file) { setManualShopeePdf(null); return; }
+                      const fileError = manualShopeePdfError(file);
+                      if (fileError) {
+                        toast.error(fileError);
+                        e.target.value = "";
+                        setManualShopeePdf(null);
+                        return;
+                      }
+                      setManualShopeePdf(file);
+                    }}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    {manualShopeePdf
+                      ? `Dipilih: ${manualShopeePdf.name}. Klik Simpan Order untuk mengunggah.`
+                      : header.has_shopee_label_pdf
+                        ? "PDF resi sudah tersimpan. Pilih file baru hanya jika ingin menggantinya."
+                        : "Unggah PDF resi asli dari Shopee (maksimal 10 MB), lalu Simpan Order. Nomor resi boleh kosong."}
+                  </p>
+                </div>
+              )}
               {header.id && header.no_resi && (
                 <div className="sm:col-span-2 md:col-span-3 flex items-center gap-2 flex-wrap">
                   {header.picked_up_at ? (

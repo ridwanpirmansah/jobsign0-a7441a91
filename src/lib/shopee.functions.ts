@@ -164,7 +164,7 @@ export const disconnectShopee = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** PDF resi resmi Shopee untuk order yang diimport dari Shopee. */
+/** PDF resi Shopee tersimpan, baik dari impor integrasi maupun unggahan manual. */
 export const getShopeeLabel = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ order_id: z.string().uuid() }).parse(d))
@@ -180,7 +180,7 @@ export const getShopeeLabel = createServerFn({ method: "POST" })
       return {
         ok: false as const,
         pdf: null,
-        error: "PDF resi Shopee belum terimpor. Jalankan Sync Sekarang dari menu Integrasi Shopee.",
+        error: "PDF resi Shopee belum tersedia. Untuk toko yang belum terintegrasi, unggah PDF melalui Edit Order.",
       };
     } catch (e: any) {
       return { ok: false as const, pdf: null, error: String(e?.message ?? e) };
