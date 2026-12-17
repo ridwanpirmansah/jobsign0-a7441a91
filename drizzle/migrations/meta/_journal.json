@@ -50,6 +50,20 @@
       "when": 1796807134861,
       "tag": "0006_fix_self_payroll_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797475681719,
+      "tag": "0007_harden_role_lookups_and_internal_functions",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797475743526,
+      "tag": "0008_hide_contract_value_from_worker_detail",
+      "breakpoints": true
     }
   ]
 }

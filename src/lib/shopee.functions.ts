@@ -119,8 +119,8 @@ export const importShopeeOrders = createServerFn({ method: "POST" })
       items: z
         .array(
           z.object({
-            order_sn: z.string().trim().min(1).max(64),
-            shop_id: z.string().trim().min(1).max(64),
+            order_sn: z.string().trim().regex(/^[A-Za-z0-9]{6,32}$/, "Nomor pesanan Shopee tidak valid"),
+            shop_id: z.string().trim().regex(/^\d{1,20}$/, "ID toko tidak valid"),
           }),
         )
         .min(1)

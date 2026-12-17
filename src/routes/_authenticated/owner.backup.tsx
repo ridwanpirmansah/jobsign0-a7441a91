@@ -36,7 +36,8 @@ function toCsv(rows: any[]): string {
     }
     return out;
   });
-  return Papa.unparse(normalized);
+  // A leading apostrophe stops spreadsheet apps from running cell text as a formula.
+  return Papa.unparse(normalized, { escapeFormulae: true });
 }
 
 function parseCsv(text: string): any[] {
@@ -46,6 +47,8 @@ function parseCsv(text: string): any[] {
     for (const k of Object.keys(row)) {
       const v = row[k];
       if (v === "" || v === undefined) { out[k] = null; continue; }
+      // Undo the formula guard added on export.
+      if (typeof v === "string" && /^'[=+\-@\t\r]/.test(v)) { out[k] = v.slice(1); continue; }
       if (typeof v === "string" && (v.startsWith("{") || v.startsWith("["))) {
         try { out[k] = JSON.parse(v); continue; } catch { /* keep raw text */ }
       }

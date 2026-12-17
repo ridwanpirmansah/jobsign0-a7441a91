@@ -15,3 +15,5 @@
 - Pay-affecting records (attendance, job logs, payroll, own employee link) of an admin's own employee profile are owner-only, enforced by database triggers; why: prevents self-approved pay.
 - Staff RPCs are wrappers that check public.is_staff() before calling *_impl functions, which are not executable by clients; why: signed-up accounts without a role must not read operational data.
 - Shopee OAuth callback requires a signed, expiring state parameter; why: blocks attaching foreign shops.
+- Scheduled hooks under /api/public/hooks authenticate with the managed cron secret helper (cron-auth), never the publishable key; why: the publishable key is public.
+- projects.contract_value has no column SELECT grant for clients; admins read it via get_project_contract_values(), and new projects columns need an explicit column GRANT; why: employees read project rows.

@@ -18,6 +18,9 @@ import { WorkflowTabs } from "@/components/WorkflowTabs";
 import { TablePagination } from "@/components/TablePagination";
 import { toast } from "sonner";
 
+// contract_value is not readable from the table; admins get it from get_project_contract_values.
+const PROJECT_COLUMNS = "id, code, customer_id, title, description, deadline, status, total_points, created_at, updated_at, parent_order_id" as const;
+
 export const Route = createFileRoute("/_authenticated/projects/")({ component: ProjectsPage });
 
 type SortKey = "code" | "title" | "customer" | "deadline" | "status" | "total_points" | "contract_value";
@@ -53,8 +56,12 @@ function ProjectsPage() {
   const { data: projects } = useQuery({
     queryKey: ["projects-all"],
     queryFn: async () => {
-      const { data } = await supabase.from("projects").select("*, customer:customers(name)").order("created_at", { ascending: false });
-      return data ?? [];
+      const [{ data }, { data: values }] = await Promise.all([
+        supabase.from("projects").select(`${PROJECT_COLUMNS}, customer:customers(name)`).order("created_at", { ascending: false }),
+        supabase.rpc("get_project_contract_values"),
+      ]);
+      const byId = new Map((values ?? []).map((v) => [v.project_id, v.contract_value]));
+      return (data ?? []).map((p) => ({ ...p, contract_value: Number(byId.get(p.id) ?? 0) }));
     },
   });
   const { data: customers } = useQuery({

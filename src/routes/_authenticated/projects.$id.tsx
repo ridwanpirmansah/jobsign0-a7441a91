@@ -27,7 +27,14 @@ function ProjectDetail() {
 
   const { data: project } = useQuery({
     queryKey: ["project", id],
-    queryFn: async () => (await supabase.from("projects").select("*, customer:customers(name,phone), parent_order:orders!projects_parent_order_id_fkey(id, order_no, source, co_date, username, kota, payment, split, status, notes)").eq("id", id).maybeSingle()).data,
+    queryFn: async () => {
+      const [{ data }, { data: values }] = await Promise.all([
+        supabase.from("projects").select("id, code, customer_id, title, description, deadline, status, total_points, created_at, updated_at, parent_order_id, customer:customers(name,phone), parent_order:orders!projects_parent_order_id_fkey(id, order_no, source, co_date, username, kota, payment, split, status, notes)").eq("id", id).maybeSingle(),
+        supabase.rpc("get_project_contract_values"),
+      ]);
+      if (!data) return null;
+      return { ...data, contract_value: Number((values ?? []).find((v) => v.project_id === id)?.contract_value ?? 0) };
+    },
   });
   const { data: assignments } = useQuery({
     queryKey: ["assignments", id],

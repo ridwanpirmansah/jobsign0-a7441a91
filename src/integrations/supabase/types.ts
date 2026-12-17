@@ -1646,6 +1646,21 @@ export type Database = {
           total_points: number
         }[]
       }
+      get_available_projects_impl: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          claimed_points: number
+          code: string
+          id: string
+          order_no: string
+          order_status: string
+          parent_order_id: string
+          remaining_points: number
+          status: Database["public"]["Enums"]["project_status"]
+          title: string
+          total_points: number
+        }[]
+      }
       get_daily_attendance_token: { Args: { _date?: string }; Returns: string }
       get_order_history: {
         Args: { _limit?: number }
@@ -1685,6 +1700,13 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      get_project_contract_values: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          contract_value: number
+          project_id: string
+        }[]
+      }
       get_project_detail_for_worker: {
         Args: { _project_id: string }
         Returns: Json
@@ -1694,6 +1716,18 @@ export type Database = {
         Returns: Json
       }
       get_project_rate_availability: {
+        Args: { _project_id: string }
+        Returns: {
+          claimed_points: number
+          rate_id: string
+          rate_name: string
+          rate_per_unit: number
+          remaining_points: number
+          total_points: number
+          unit: string
+        }[]
+      }
+      get_project_rate_availability_impl: {
         Args: { _project_id: string }
         Returns: {
           claimed_points: number

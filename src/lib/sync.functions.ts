@@ -26,8 +26,8 @@ export const getSyncSettings = createServerFn({ method: "GET" })
   });
 
 const settingsSchema = z.object({
-  spreadsheet_id: z.string().min(1),
-  sheet_name: z.string().min(1),
+  spreadsheet_id: z.string().regex(/^[A-Za-z0-9_-]{20,120}$/, "Spreadsheet ID tidak valid"),
+  sheet_name: z.string().trim().min(1).max(100),
   header_row: z.number().int().min(1).max(50).default(1),
   enabled: z.boolean().default(true),
   mapping: z.object({
@@ -65,10 +65,15 @@ export const updateSyncSettings = createServerFn({ method: "POST" })
 export const previewSheetFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) =>
-    z.object({ spreadsheet_id: z.string().min(1), sheet_name: z.string().min(1) }).parse(d),
+    z.object({
+      spreadsheet_id: z.string().regex(/^[A-Za-z0-9_-]{20,120}$/, "Spreadsheet ID tidak valid"),
+      sheet_name: z.string().trim().min(1).max(100),
+    }).parse(d),
   )
   .handler(async ({ data, context }) => {
-    await requireAdminOrOwner(context);
+    // Only the owner chooses which spreadsheet the connected Google account reads.
+    const isOwner = await requireAdminOrOwner(context);
+    if (!isOwner) throw new Error("Forbidden: hanya owner");
     const { previewSheet } = await import("./sheet-sync.server");
     try {
       const r = await previewSheet(data.spreadsheet_id, data.sheet_name, 10);

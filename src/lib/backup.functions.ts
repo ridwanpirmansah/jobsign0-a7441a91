@@ -55,6 +55,14 @@ function findTable(key: string) {
   return cfg;
 }
 
+function restoreErrorText(code: string | undefined) {
+  if (code === "23505") return "ada data ganda yang bentrok dengan data yang sudah ada.";
+  if (code === "23503") return "ada data yang merujuk ke data lain yang belum tersedia.";
+  if (code === "23514" || code === "23502") return "ada baris dengan nilai yang tidak diizinkan atau kosong.";
+  if (code === "22P02" || code === "22007" || code === "42703") return "format data pada berkas tidak sesuai.";
+  return "data tidak dapat dipulihkan. Periksa berkas backup lalu coba lagi.";
+}
+
 async function requireOwner(ctx: any) {
   const { data } = await ctx.supabase.rpc("has_role", { _user_id: ctx.userId, _role: "owner" });
   if (!data) throw new Error("Forbidden: hanya owner");
@@ -172,6 +180,10 @@ export const restoreChunk = createServerFn({ method: "POST" })
       _table: cfg.name,
       _rows: data.rows,
     });
-    if (error) throw new Error(`${cfg.label}: ${error.message}`);
+    if (error) {
+      // Database details (constraint and column names) stay in the server log.
+      console.error("restoreChunk failed", cfg.key, error);
+      throw new Error(`${cfg.label}: ${restoreErrorText(error.code)}`);
+    }
     return { table: cfg.key, inserted: (n as number) ?? 0 };
   });
