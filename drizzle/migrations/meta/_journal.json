@@ -64,6 +64,13 @@
       "when": 1797475743526,
       "tag": "0008_hide_contract_value_from_worker_detail",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797557696110,
+      "tag": "0009_scope_worker_rate_details_to_available_projects",
+      "breakpoints": true
     }
   ]
 }

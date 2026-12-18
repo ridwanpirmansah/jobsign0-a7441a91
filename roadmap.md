@@ -28,3 +28,8 @@
 - [x] Jadikan pengaturan printer berlaku bersama untuk seluruh pengguna.
 - [x] Tambahkan nama dan ukuran pesanan setelah resi tanpa mengubah format aslinya.
 - [x] Tambahkan tinggi stiker bersama dan verifikasi panjang satu cetakan melalui pengujian serta kanvas browser; kalibrasi fisik tetap perlu dicoba pada printer.
+
+- [x] Perketat fungsi peran, akses project, upah sendiri, ekspor CSV, dan endpoint sinkronisasi untuk temuan keamanan yang dipilih.
+- [x] Jadwal Shopee diganti ke autentikasi terkelola, setiap jam seperti sebelumnya.
+- [ ] Pembatasan semua angka keuangan admin (Analitik/Laporan) menunggu keputusan owner karena memengaruhi pekerjaan harian admin.
+- [ ] Pembatasan impor admin hanya pesanan Shopee tertentu menunggu aturan cakupan dari owner; saat ini admin memang mengelola seluruh toko terhubung.
